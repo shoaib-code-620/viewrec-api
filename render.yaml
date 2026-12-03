@@ -1,14 +1,16 @@
-# Render Blueprint: one small web service with a disk for the database and uploaded files.
+# Render Blueprint on the FREE plan. The free plan sleeps after 15 minutes without a visit (the first request then takes up to a minute)
+# and has no disk: the database and uploads are rebuilt from the sample data every time the service restarts or is redeployed.
+# That is fine for testing. For real data, switch to the Starter plan and add the disk (see the commented lines).
 services:
   - type: web
     name: viewrec-mobile-api
     runtime: docker
-    plan: starter            # the free plan sleeps and has no disk, so it cannot keep data
+    plan: free
     healthCheckPath: /api/health
-    disk:
-      name: viewrec-data
-      mountPath: /data
-      sizeGB: 2
+    # disk:
+    #   name: viewrec-data
+    #   mountPath: /data
+    #   sizeGB: 2
     envVars:
       - key: JWT_SECRET
         generateValue: true

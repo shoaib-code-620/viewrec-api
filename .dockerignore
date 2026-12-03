@@ -1,0 +1,8 @@
+node_modules
+viewrec.db*
+uploads
+.embed_access_key
+test
+*.md
+data.json
+legacy-server.js

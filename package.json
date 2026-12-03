@@ -1,0 +1,17 @@
+{
+  "name": "viewrec-api",
+  "version": "2.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/",
+    "legacy": "node legacy-server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "node-sqlite3-wasm": "^0.8.61"
+  }
+}

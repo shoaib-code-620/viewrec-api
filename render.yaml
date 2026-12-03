@@ -1,0 +1,20 @@
+# Render Blueprint: one small web service with a disk for the database and uploaded files.
+services:
+  - type: web
+    name: viewrec-mobile-api
+    runtime: docker
+    plan: starter            # the free plan sleeps and has no disk, so it cannot keep data
+    healthCheckPath: /api/health
+    disk:
+      name: viewrec-data
+      mountPath: /data
+      sizeGB: 2
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: EMBED_ACCESS_KEY
+        generateValue: true
+      - key: UPSTREAM_API
+        value: https://viewrec.com
+      - key: PUBLIC_URL
+        sync: false          # set to the address Render gives the service, for example https://viewrec-mobile-api.onrender.com

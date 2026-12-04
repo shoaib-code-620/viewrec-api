@@ -7,8 +7,8 @@ const crypto = require('crypto');
 const { uid } = require('./db');
 
 const TTL = 60 * 1000;
-// For a test server: AUTO_VERIFY=1 gives every website account the blue tick here, so posting in the Media tab can be tried without a reviewer.
-const autoVerify = () => process.env.AUTO_VERIFY === '1';
+// There is no reviewer on this server yet, so website accounts get the blue tick here and can post in the Media tab. Set AUTO_VERIFY=0 to require a reviewer.
+const autoVerify = () => process.env.AUTO_VERIFY !== '0';
 
 function slug(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20) || 'business';

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { createApp } = require('../src/app');
 
+process.env.AUTO_VERIFY = '0'; // these tests start with no automatic blue tick
 let site, server, base, hits = 0;
 const ready = (async () => {
   // A stand-in for the website: it knows one token.
@@ -83,7 +84,7 @@ test('a website account cannot post in Media until it is verified, and AUTO_VERI
     const r = await post(otherBase, 'web-good');
     assert.notEqual(r.status, 403, 'a verified account gets past the verification check');
   } finally {
-    delete process.env.AUTO_VERIFY;
+    process.env.AUTO_VERIFY = '0';
     if (other && other.server) other.server.close();
   }
 });

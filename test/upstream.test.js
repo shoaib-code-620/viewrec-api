@@ -61,3 +61,29 @@ test('the same website person always gets the same account', async () => {
   const b = (await get('/api/v1/profile', 'web-good')).data;
   assert.deepEqual(a, b);
 });
+
+test('a website account cannot post in Media until it is verified, and AUTO_VERIFY=1 lets a test server skip that', async () => {
+  await ready;
+  const post = (b, token) => {
+    const f = new FormData();
+    f.append('kind', 'post');
+    f.append('caption', 'hello');
+    f.append('file', new Blob([Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex')], { type: 'image/png' }), 'a.png');
+    return fetch(b + '/api/v1/posts', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: f });
+  };
+  const before = await post(base, 'web-good');
+  assert.equal(before.status, 403, 'not verified yet');
+  assert.equal((await before.json()).code, 'verification_required');
+
+  process.env.AUTO_VERIFY = '1';
+  let other, otherBase;
+  try {
+    other = createApp({ secret: 'test-secret-2', upstreamApi: `http://127.0.0.1:${site.address().port}` });
+    await new Promise((ok) => { const s2 = other.listen(0, function () { otherBase = `http://127.0.0.1:${this.address().port}`; other.server = this; ok(); }); });
+    const r = await post(otherBase, 'web-good');
+    assert.notEqual(r.status, 403, 'a verified account gets past the verification check');
+  } finally {
+    delete process.env.AUTO_VERIFY;
+    if (other && other.server) other.server.close();
+  }
+});

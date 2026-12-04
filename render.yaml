@@ -18,5 +18,7 @@ services:
         generateValue: true
       - key: UPSTREAM_API
         value: https://viewrec.com
+      - key: AUTO_VERIFY
+        value: "1"           # test server only: every website account gets the blue tick so posting in Media can be tried. Remove for real use.
       - key: PUBLIC_URL
         sync: false          # set to the address Render gives the service, for example https://viewrec-mobile-api.onrender.com

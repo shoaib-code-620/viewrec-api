@@ -7,6 +7,8 @@ const crypto = require('crypto');
 const { uid } = require('./db');
 
 const TTL = 60 * 1000;
+// For a test server: AUTO_VERIFY=1 gives every website account the blue tick here, so posting in the Media tab can be tried without a reviewer.
+const autoVerify = () => process.env.AUTO_VERIFY === '1';
 
 function slug(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20) || 'business';
@@ -20,7 +22,10 @@ function makeUpstream({ db, url, fetchFn = fetch }) {
     const userId = `up_${u.id}`;
     const businessId = `upb_${u.id}`;
     const existing = db.get('SELECT id, business_id FROM users WHERE id = ?', [userId]);
-    if (existing) return { userId, businessId: existing.business_id };
+    if (existing) {
+      if (autoVerify()) db.run('UPDATE businesses SET verified = 1 WHERE id = ?', [existing.business_id]);
+      return { userId, businessId: existing.business_id };
+    }
     const name = String(u.fullName || u.email || 'ViewRec user').slice(0, 120);
     const company = String(u.companyName || name).slice(0, 120);
     const handle = `${slug(company)}${crypto.createHash('sha256').update(String(u.id)).digest('hex').slice(0, 5)}`;
@@ -28,7 +33,7 @@ function makeUpstream({ db, url, fetchFn = fetch }) {
     const taken = db.get('SELECT 1 x FROM users WHERE email = ?', [String(u.email).toLowerCase()]);
     const email = taken ? `${u.id}@upstream.invalid` : String(u.email).toLowerCase();
     db.run('INSERT INTO businesses (id, handle, name, category, about, verified, owner, email) VALUES (?,?,?,?,?,?,?,?)',
-      [businessId, handle, company, '', '', 0, name, String(u.email).toLowerCase()]);
+      [businessId, handle, company, '', '', autoVerify() ? 1 : 0, name, String(u.email).toLowerCase()]);
     // The password field can never match anything, so this account can only be reached through the website's token.
     db.run('INSERT INTO users (id, business_id, email, name, role, password_hash) VALUES (?,?,?,?,?,?)', [userId, businessId, email, name, 'account', '!upstream']);
     return { userId, businessId };
